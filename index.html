@@ -37,7 +37,6 @@
 <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
 <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
-<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
   html { scroll-behavior: smooth; }
@@ -116,7 +115,7 @@ const I18N = {
     n_order: 'New order {no} — ${amt} from {who}', n_chat_admin: 'New message from {who}', n_chat_cust: 'Ashoo store replied to your message',
     ns_Pending: 'Order {no} received — we will confirm it shortly', ns_Accepted: 'Your order {no} was accepted ✓', ns_Processing: 'Order {no} is being prepared', ns_Shipped: 'Order {no} is on its way', ns_Delivered: 'Order {no} was delivered ✦', ns_Cancelled: 'Order {no} was cancelled',
     st_Pending: 'Pending', st_Accepted: 'Accepted', st_Processing: 'Processing', st_Shipped: 'Shipped', st_Delivered: 'Delivered', st_Cancelled: 'Cancelled',
-    up_busy: 'Uploading…', up_main: 'Upload main photo', up_hover: 'Upload hover photo', up_hero: 'Upload hero background photo',
+    up_busy: 'Uploading…', up_main: 'Upload main photo', up_hover: 'Upload hover photo', up_hero: 'Upload hero background photo', up_col: 'Upload card photo',
     admin_email: 'Email', owner_fail: 'Sign-in failed, or this account is not an owner.', phone: 'Phone', ph_name_ar: 'Name (Arabic)', ph_desc_ar: 'Description (Arabic)', admin_signout: 'Sign out', theme_saved: 'Saved ✓',
 
     nav_women: 'Women', nav_men: 'Men', nav_acc: 'Accessories', nav_story: 'Story', nav_owner: 'Owner',
@@ -126,6 +125,7 @@ const I18N = {
     hero_default_cta: 'Explore The Collection',
     scroll: 'Scroll',
     collections_eyebrow: 'Featured Collections', collections_title: 'Curated by Season',
+    col_manage: 'Seasonal Collection Cards', col_add: '+ Add Card', col_empty: 'No collection cards yet — add one below.', col_en: 'Title (EN)', col_ar: 'Title (AR)', col_tag: 'Category', col_remove: 'Remove',
     trending_eyebrow: 'Trending Now', trending_title: 'The Full Collection',
     filter_category: 'Category', filter_size: 'Size', filter_color: 'Color', filter_price: 'Max Price', filter_sort: 'Sort By',
     sort_newest: 'Newest', sort_desc: 'Price: High to Low', sort_asc: 'Price: Low to High',
@@ -185,7 +185,7 @@ const I18N = {
     n_order: 'طلب جديد {no} — ${amt} من {who}', n_chat_admin: 'رسالة جديدة من {who}', n_chat_cust: 'Ashoo store ردّ على رسالتك',
     ns_Pending: 'استلمنا طلبك {no} وسنؤكده قريبًا', ns_Accepted: 'تم قبول طلبك {no} ✓', ns_Processing: 'طلبك {no} قيد التجهيز', ns_Shipped: 'طلبك {no} في الطريق إليك', ns_Delivered: 'تم تسليم طلبك {no} ✦', ns_Cancelled: 'تم إلغاء الطلب {no}',
     st_Pending: 'قيد الانتظار', st_Accepted: 'مقبول', st_Processing: 'قيد التجهيز', st_Shipped: 'تم الشحن', st_Delivered: 'تم التسليم', st_Cancelled: 'ملغي',
-    up_busy: 'جاري الرفع…', up_main: 'رفع الصورة الرئيسية', up_hover: 'رفع صورة الـ hover', up_hero: 'رفع صورة خلفية الواجهة',
+    up_busy: 'جاري الرفع…', up_main: 'رفع الصورة الرئيسية', up_hover: 'رفع صورة الـ hover', up_hero: 'رفع صورة خلفية الواجهة', up_col: 'رفع صورة البطاقة',
     admin_email: 'البريد الإلكتروني', owner_fail: 'فشل الدخول، أو هذا الحساب ليس حساب مالك.', phone: 'رقم الهاتف', ph_name_ar: 'الاسم (عربي)', ph_desc_ar: 'الوصف (عربي)', admin_signout: 'تسجيل الخروج', theme_saved: 'تم الحفظ ✓',
 
     nav_women: 'نسائي', nav_men: 'رجالي', nav_acc: 'إكسسوارات', nav_story: 'قصتنا', nav_owner: 'المالك',
@@ -195,6 +195,7 @@ const I18N = {
     hero_default_cta: 'اكتشف المجموعة',
     scroll: 'مرر للأسفل',
     collections_eyebrow: 'مجموعات مختارة', collections_title: 'منسقة حسب الموسم',
+    col_manage: 'بطاقات المجموعات الموسمية', col_add: '+ إضافة بطاقة', col_empty: 'لا توجد بطاقات بعد — أضف أول بطاقة من هنا.', col_en: 'العنوان (إنجليزي)', col_ar: 'العنوان (عربي)', col_tag: 'التصنيف', col_remove: 'حذف',
     trending_eyebrow: 'الأكثر رواجًا', trending_title: 'المجموعة الكاملة',
     filter_category: 'الفئة', filter_size: 'المقاس', filter_color: 'اللون', filter_price: 'الحد الأقصى للسعر', filter_sort: 'ترتيب حسب',
     sort_newest: 'الأحدث', sort_desc: 'السعر: من الأعلى للأقل', sort_asc: 'السعر: من الأقل للأعلى',
@@ -270,17 +271,16 @@ const PALETTES = [
   { name:'Slate', nameAr:'رمادي غامق', c1:'#4a4a48', c2:'#2b2b29', c3:'#14120f' },
 ];
 
-const CATEGORY_AR = { Men:'رجالي', Women:'نسائي', Accessories:'إكسسوارات' };
-
+const CATEGORY_AR = { Men:'رجالي', Women:'نسائي', Accessories:'إكسسوارات', Unisex:'للجنسين' };
 
 const SEED_THEME = {
   heroEyebrow: null, heroTitle: null, heroSubtitle: null, heroCta: null,
   heroBg: 3, heroImage: '', announcement: null, promoBanner: null,
+  collections: [],
 };
 
-
 /* ---------------------------------------------------------
-   BACKEND (Supabase) — paste your project values below
+   BACKEND (Supabase)
 --------------------------------------------------------- */
 const SUPABASE_URL = 'https://sjdysgawegguzcmuraju.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_D7mQgILLFF8-7Je5e2XTAA_4cBrBB9i';
@@ -320,7 +320,9 @@ function useBackend(onNewRef) {
   const refreshPublic = useCallback(async () => {
     const [p, s2] = await Promise.all([sb.from('products').select('*').order('created_at', { ascending: true }), sb.from('settings').select('*')]);
     const th = (s2.data || []).find(x => x.key === 'theme');
-    patch({ products: (p.data || []).map(toProduct), theme: { ...SEED_THEME, ...((th && th.value) || {}) } });
+    const merged = { ...SEED_THEME, ...((th && th.value) || {}) };
+    if (!Array.isArray(merged.collections)) merged.collections = [];
+    patch({ products: (p.data || []).map(toProduct), theme: merged });
   }, []);
 
   const refreshPrivate = useCallback(async () => {
@@ -397,7 +399,7 @@ function SwatchBlock({ palette, className='', children }) {
 }
 
 /* ---------------------------------------------------------
-   GARMENT LINE ART — original illustrations, no photo/copyright risk
+   GARMENT LINE ART
 --------------------------------------------------------- */
 function GarmentArt({ type, dark, stroke }) {
   const s = stroke || (dark ? '#D8BD8A' : '#B08C4F');
@@ -471,172 +473,6 @@ function ProductVisual({ product, dark, className='' }) {
 }
 
 /* ---------------------------------------------------------
-   3D HERO OBJECT (Three.js) — signature luxury element
---------------------------------------------------------- */
-/* Builds a faceless couture-silhouette figure styled after a real outfit —
-   original low-poly geometry (no scans, no real likeness, no photo assets).
-   gender: 'male' | 'female'. Colors are tuned to a burgundy/black evening palette. */
-function buildMannequin(THREE, gender, opts) {
-  const group = new THREE.Group();
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0x2a2118, metalness: 0.15, roughness: 0.55, flatShading: true });
-  const isFemale = gender === 'female';
-
-  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(isFemale ? 0.32 : 0.36, 1), skinMat);
-  head.position.y = isFemale ? 3.05 : 3.15;
-  group.add(head);
-
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.2, 8), skinMat);
-  neck.position.y = isFemale ? 2.8 : 2.86;
-  group.add(neck);
-
-  if (isFemale) {
-    /* Gown: fitted bodice flaring into a floor-length draped skirt, lathed for
-       a soft, fabric-like silhouette instead of a straight cylinder. */
-    const gownMat = new THREE.MeshStandardMaterial({ color: opts.dressColor, metalness: 0.25, roughness: 0.4, flatShading: true });
-    const profile = [
-      new THREE.Vector2(0.30, 2.62), new THREE.Vector2(0.34, 2.35), new THREE.Vector2(0.30, 2.0),
-      new THREE.Vector2(0.33, 1.6), new THREE.Vector2(0.30, 1.25), new THREE.Vector2(0.40, 0.85),
-      new THREE.Vector2(0.55, 0.4), new THREE.Vector2(0.66, -0.05), new THREE.Vector2(0.7, -0.45),
-    ];
-    const gown = new THREE.Mesh(new THREE.LatheGeometry(profile, 20), gownMat);
-    group.add(gown);
-    /* one-shoulder drape accent */
-    const drape = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.5, 6, 1, true), gownMat);
-    drape.position.set(0.28, 2.55, 0.05); drape.rotation.z = -0.6;
-    group.add(drape);
-  } else {
-    const shirtMat = new THREE.MeshStandardMaterial({ color: opts.shirtColor, metalness: 0.1, roughness: 0.55, flatShading: true });
-    const trouserMat = new THREE.MeshStandardMaterial({ color: opts.trouserColor, metalness: 0.1, roughness: 0.6, flatShading: true });
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.58, 1.5, 8), shirtMat);
-    torso.position.y = 2.05;
-    group.add(torso);
-    const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.4, 0.35, 8), trouserMat);
-    waist.position.y = 1.12;
-    group.add(waist);
-    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.08, 8), new THREE.MeshStandardMaterial({ color: 0x161310, metalness: 0.5, roughness: 0.4 }));
-    belt.position.y = 1.28; group.add(belt);
-    [-1, 1].forEach(side => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.14, 1.75, 8), trouserMat);
-      leg.position.set(side * 0.22, 1.75/2 - 0.9, 0);
-      group.add(leg);
-      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.42), new THREE.MeshStandardMaterial({ color: 0x100d0a, metalness: 0.4, roughness: 0.3 }));
-      shoe.position.set(side * 0.22, -0.87, 0.08);
-      group.add(shoe);
-    });
-    [-1, 1].forEach(side => {
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 1.45, 8), shirtMat);
-      arm.position.set(side * 0.86, 2.05 - 1.45/2 + 0.35, 0);
-      arm.rotation.z = side * 0.09;
-      group.add(arm);
-    });
-  }
-
-  if (isFemale) {
-    const legLen = 1.85;
-    [-1, 1].forEach(side => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.1, legLen, 8), skinMat);
-      leg.position.set(side * 0.15, legLen/2 - 1.35, 0);
-      leg.visible = false; // hidden beneath gown, kept for silhouette balance
-      group.add(leg);
-    });
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 1.3, 8), skinMat);
-    arm.position.set(-0.5, 2.35, 0); arm.rotation.z = 0.5;
-    group.add(arm);
-    const heel = (side) => {
-      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.3), new THREE.MeshStandardMaterial({ color: opts.dressColor, metalness: 0.3, roughness: 0.4 }));
-      shoe.position.set(side * 0.16, -0.9, 0.06);
-      group.add(shoe);
-    };
-    heel(-1); heel(1);
-  }
-
-  const gold = new THREE.MeshStandardMaterial({ color: 0xB08C4F, metalness: 0.85, roughness: 0.25 });
-  const acc = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 8, 16), gold);
-  acc.position.set(isFemale ? -0.02 : 0.9, isFemale ? 2.85 : 1.5, isFemale ? 0.28 : 0.05);
-  acc.rotation.x = Math.PI/2;
-  group.add(acc);
-
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.06, 24), new THREE.MeshStandardMaterial({ color: 0x1a1712, metalness: 0.4, roughness: 0.6 }));
-  base.position.y = -0.96;
-  group.add(base);
-
-  group.scale.set(0.9, 0.9, 0.9);
-  return group;
-}
-
-function Hero3D({ dark }) {
-  const mountRef = useRef(null);
-  useEffect(() => {
-    if (!window.THREE || !mountRef.current) return;
-    const THREE = window.THREE;
-    const width = mountRef.current.clientWidth || 360;
-    const height = mountRef.current.clientHeight || 420;
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, width/height, 0.1, 100);
-    camera.position.set(0, 1.35, 8.6);
-    camera.lookAt(0, 1.05, 0);
-
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    mountRef.current.innerHTML = '';
-    mountRef.current.appendChild(renderer.domElement);
-
-    /* warm studio-style lighting, echoing a soft beige backdrop shoot */
-    scene.add(new THREE.AmbientLight(0xffe9cf, 0.6));
-    const key = new THREE.DirectionalLight(0xffe3bd, 1.25); key.position.set(3, 6, 5); scene.add(key);
-    const fill = new THREE.DirectionalLight(0xd8bd8a, 0.5); fill.position.set(-4, 2, 3); scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xB08C4F, 0.9); rim.position.set(-2, 3, -4); scene.add(rim);
-
-    const male = buildMannequin(THREE, 'male', { shirtColor: 0x4a1620, trouserColor: 0x120f0c });
-    male.position.x = 1.5;
-    const female = buildMannequin(THREE, 'female', { dressColor: 0x5c1b28 });
-    female.position.x = -1.5;
-
-    const rootGroup = new THREE.Group();
-    rootGroup.add(male); rootGroup.add(female);
-    rootGroup.position.y = -0.35;
-    scene.add(rootGroup);
-
-    let mouseX = 0, mouseY = 0;
-    const onMove = (e) => {
-      const rect = mountRef.current.getBoundingClientRect();
-      mouseX = ((e.clientX - rect.left) / rect.width - 0.5);
-      mouseY = ((e.clientY - rect.top) / rect.height - 0.5);
-    };
-    window.addEventListener('mousemove', onMove);
-
-    let raf, t0 = 0;
-    const animate = () => {
-      t0 += 0.008;
-      male.rotation.y = 0.32 + Math.sin(t0*0.6)*0.14 + mouseX*0.28;
-      female.rotation.y = -0.32 + Math.sin(t0*0.6+1)*0.14 + mouseX*0.28;
-      rootGroup.position.y = -0.35 + Math.sin(t0*0.8)*0.035;
-      renderer.render(scene, camera);
-      raf = requestAnimationFrame(animate);
-    };
-    animate();
-
-    const onResize = () => {
-      if (!mountRef.current) return;
-      const w = mountRef.current.clientWidth, h = mountRef.current.clientHeight;
-      renderer.setSize(w, h); camera.aspect = w/h; camera.updateProjectionMatrix();
-    };
-    window.addEventListener('resize', onResize);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('mousemove', onMove);
-      scene.traverse(obj => { if (obj.geometry) obj.geometry.dispose(); if (obj.material) obj.material.dispose(); });
-      renderer.dispose();
-      if (mountRef.current) mountRef.current.innerHTML = '';
-    };
-  }, []);
-  return <div ref={mountRef} className="w-full h-full" />;
-}
-
-/* ---------------------------------------------------------
    3D TILT WRAPPER for cards
 --------------------------------------------------------- */
 function TiltCard({ children, className='' }) {
@@ -705,17 +541,14 @@ function Nav({ cartCount, onCartOpen, onGoAdmin, onNavClick, announcement, t, la
 }
 
 /* ---------------------------------------------------------
-   HERO
+   HERO (clean — no 3D scene)
 --------------------------------------------------------- */
-function Hero({ theme, onExplore, t, dark }) {
+function Hero({ theme, onExplore, t }) {
   return (
     <section className="relative h-screen min-h-[640px] flex items-end overflow-hidden">
       <SwatchBlock palette={theme.heroBg} className="absolute inset-0 noise-overlay" />
       {theme.heroImage && <img src={theme.heroImage} alt="" className="absolute inset-0 w-full h-full object-cover" />}
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent"></div>
-      <div className="absolute top-1/2 -translate-y-1/2 right-[2%] md:right-[6%] w-[300px] h-[420px] md:w-[420px] md:h-[560px] opacity-90 pointer-events-none hidden sm:block">
-        <Hero3D dark={dark} />
-      </div>
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-10 pb-20 md:pb-28 w-full">
         <Reveal>
           <p className="text-[11px] tracking-widest2 uppercase text-goldlight mb-6">{theme.heroEyebrow || t.hero_default_eyebrow}</p>
@@ -732,17 +565,17 @@ function Hero({ theme, onExplore, t, dark }) {
 }
 
 /* ---------------------------------------------------------
-   FEATURED COLLECTIONS SLIDER
+   FEATURED COLLECTIONS SLIDER (dynamic from Supabase settings)
 --------------------------------------------------------- */
-function CollectionsSlider({ t, lang }) {
-  const collections = [
-    { name: lang==='ar'?'مجموعة التفصيل':'The Tailoring Edit', tag: t.nav_men, palette: 0, art:'coat' },
-    { name: lang==='ar'?'أرشيف السهرات':'Evening Archive', tag: t.nav_women, palette: 4, art:'gown' },
-    { name: lang==='ar'?'قطع فنية':'Fine Objects', tag: t.nav_acc, palette: 1, art:'cufflinks' },
-    { name: lang==='ar'?'طبقات الشتاء':'Winter Layers', tag: lang==='ar'?'للجنسين':'Unisex', palette: 3, art:'wrap' },
-  ];
+function CollectionsSlider({ collections, t, lang }) {
   const scRef = useRef(null);
+  if (!collections || collections.length === 0) return null;
   const scroll = (dir) => { if (scRef.current) scRef.current.scrollBy({ left: dir*420*(lang==='ar'?-1:1), behavior:'smooth' }); };
+  const tagLabel = (tag) => {
+    if (!tag) return '';
+    if (lang === 'ar') return CATEGORY_AR[tag] || tag;
+    return tag;
+  };
   return (
     <section className="py-24 md:py-32 bg-cream dark:bg-charcoal transition-colors duration-500">
       <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-end justify-between mb-10">
@@ -756,16 +589,20 @@ function CollectionsSlider({ t, lang }) {
         </div>
       </div>
       <div ref={scRef} className="flex gap-6 overflow-x-auto snap-x px-6 md:px-10 pb-4">
-        {collections.map((c,i) => (
-          <TiltCard key={i} className="snap-c shrink-0 w-[300px] md:w-[400px] group cursor-pointer">
-            <div className="h-[420px] md:h-[480px] rounded-sm overflow-hidden relative">
-              <SwatchBlock palette={c.palette} className="w-full h-full transition-transform duration-700 group-hover:scale-105 flex items-center justify-center">
-                <div className="w-2/3 h-2/3 opacity-70"><GarmentArt type={c.art} stroke="#FBF8F3" /></div>
-              </SwatchBlock>
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/70 to-transparent"></div>
+        {collections.map((c, i) => (
+          <TiltCard key={c.id || i} className="snap-c shrink-0 w-[300px] md:w-[400px] group cursor-pointer">
+            <div onClick={() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })} className="h-[420px] md:h-[480px] rounded-sm overflow-hidden relative">
+              {c.image ? (
+                <img src={c.image} alt={lang==='ar' ? (c.nameAr || c.name) : (c.name || c.nameAr)} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              ) : (
+                <SwatchBlock palette={c.palette || 0} className="w-full h-full transition-transform duration-700 group-hover:scale-105 flex items-center justify-center">
+                  <div className="w-2/3 h-2/3 opacity-70"><GarmentArt type={c.art || 'coat'} stroke="#FBF8F3" /></div>
+                </SwatchBlock>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/75 to-transparent"></div>
               <div className="absolute bottom-6 ltr:left-6 rtl:right-6 text-offwhite">
-                <p className="text-[10px] tracking-widest2 uppercase text-goldlight mb-2">{c.tag}</p>
-                <p className="font-display text-2xl">{c.name}</p>
+                <p className="text-[10px] tracking-widest2 uppercase text-goldlight mb-2">{tagLabel(c.tag)}</p>
+                <p className="font-display text-2xl">{lang==='ar' ? (c.nameAr || c.name) : (c.name || c.nameAr)}</p>
               </div>
             </div>
           </TiltCard>
@@ -776,7 +613,7 @@ function CollectionsSlider({ t, lang }) {
 }
 
 /* ---------------------------------------------------------
-   PRODUCT CARD (3D tilt + line-art visual)
+   PRODUCT CARD
 --------------------------------------------------------- */
 function ProductCard({ product, onOpen, dark, t, lang }) {
   return (
@@ -913,7 +750,7 @@ function PromoStrip({ text }) {
   );
 }
 
-function Footer({ onGoAdmin, t, lang }) {
+function Footer({ onGoAdmin, t }) {
   return (
     <footer className="bg-ink text-offwhite/60 pt-20 pb-10">
       <div className="max-w-7xl mx-auto px-6 md:px-10 grid grid-cols-2 md:grid-cols-4 gap-10 mb-16">
@@ -1298,12 +1135,12 @@ function Storefront({ data, act, cart, setCart, onGoAdmin, t, lang, setLang, dar
   return (
     <div className="bg-cream dark:bg-ink transition-colors duration-500 min-h-screen">
       <Nav cartCount={cartCount} onCartOpen={() => setCartOpen(true)} onGoAdmin={onGoAdmin} onNavClick={handleNav} announcement={theme.announcement} t={t} lang={lang} setLang={setLang} dark={dark} setDark={setDark} bell={bell} />
-      <Hero theme={theme} onExplore={() => handleNav('shop')} t={t} dark={dark} />
-      <CollectionsSlider t={t} lang={lang} />
+      <Hero theme={theme} onExplore={() => handleNav('shop')} t={t} />
+      <CollectionsSlider collections={theme.collections} t={t} lang={lang} />
       <PromoStrip text={theme.promoBanner} />
       <Catalog products={products} onOpen={setActiveProduct} dark={dark} t={t} lang={lang} />
       <div id="story"><BrandStory t={t} /></div>
-      <Footer onGoAdmin={onGoAdmin} t={t} lang={lang} />
+      <Footer onGoAdmin={onGoAdmin} t={t} />
       <ProductModal product={activeProduct} onClose={() => setActiveProduct(null)} onAddToCart={addToCart} dark={dark} t={t} lang={lang} />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} cart={cart} setCart={setCart} onCheckout={handleCheckout} dark={dark} t={t} lang={lang} />
       <CheckoutModal data={checkoutData} onClose={() => setCheckoutData(null)} onComplete={completeOrder} t={t} lang={lang} />
@@ -1466,11 +1303,39 @@ function AdminOrders({ data, act, t }) {
 }
 
 function AdminTheme({ data, act, t }) {
-  const [form, setForm] = useState(data.theme); const [hook, setHook] = useState(''); const [saved, setSaved] = useState(false);
+  const [form, setForm] = useState({ ...SEED_THEME, ...data.theme, collections: Array.isArray(data.theme.collections) ? data.theme.collections : [] });
+  const [hook, setHook] = useState('');
+  const [saved, setSaved] = useState(false);
   useEffect(() => { act.getWebhook().then(setHook); }, []);
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
   const lbl = 'text-[10px] tracking-widest2 uppercase text-stone block mb-2';
-  const save = async () => { await act.saveTheme({ ...form, heroBg: +form.heroBg }); await act.saveWebhook(hook.trim()); setSaved(true); setTimeout(() => setSaved(false), 2500); };
+
+  const addCol = () => {
+    setForm(f => ({
+      ...f,
+      collections: [...(f.collections || []), { id: 'c' + Date.now(), name: '', nameAr: '', tag: 'Men', palette: 0, art: 'coat', image: '' }]
+    }));
+  };
+  const updCol = (idx, key, val) => {
+    setForm(f => ({
+      ...f,
+      collections: f.collections.map((c, i) => i === idx ? { ...c, [key]: val } : c)
+    }));
+  };
+  const delCol = (idx) => {
+    setForm(f => ({
+      ...f,
+      collections: f.collections.filter((_, i) => i !== idx)
+    }));
+  };
+
+  const save = async () => {
+    await act.saveTheme({ ...form, heroBg: +form.heroBg });
+    await act.saveWebhook(hook.trim());
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2500);
+  };
+
   return (
     <div className="max-w-2xl">
       <h2 className="font-display text-3xl mb-8">{t.theme_title}</h2>
@@ -1485,6 +1350,41 @@ function AdminTheme({ data, act, t }) {
         </div>
         <div><label className={lbl}>{t.theme_announce}</label><input value={form.announcement || ''} onChange={set('announcement')} className={inCls} /></div>
         <div><label className={lbl}>{t.theme_promo}</label><input value={form.promoBanner || ''} onChange={set('promoBanner')} className={inCls} /></div>
+
+        <div className="pt-6 border-t border-ink/10 dark:border-offwhite/10">
+          <div className="flex items-center justify-between mb-4">
+            <label className="text-[11px] tracking-widest2 uppercase text-gold">{t.col_manage}</label>
+            <button type="button" onClick={addCol} className="gold-btn px-4 py-2 text-[10px] uppercase">{t.col_add}</button>
+          </div>
+          {(!form.collections || form.collections.length === 0) && (
+            <p className="text-xs text-stone mb-4">{t.col_empty}</p>
+          )}
+          <div className="space-y-4">
+            {(form.collections || []).map((c, idx) => (
+              <div key={c.id || idx} className="border border-ink/15 dark:border-offwhite/15 rounded-sm p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] tracking-widest2 uppercase text-stone">#{idx + 1}</span>
+                  <button type="button" onClick={() => delCol(idx)} className="text-[10px] uppercase text-red-500 hover:underline">{t.col_remove}</button>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <input placeholder={t.col_en} value={c.name || ''} onChange={e => updCol(idx, 'name', e.target.value)} className={inCls} />
+                  <input placeholder={t.col_ar} value={c.nameAr || ''} onChange={e => updCol(idx, 'nameAr', e.target.value)} className={inCls} dir="rtl" />
+                  <select value={c.tag || 'Men'} onChange={e => updCol(idx, 'tag', e.target.value)} className={inCls}>
+                    {['Men', 'Women', 'Accessories', 'Unisex'].map(tag => <option key={tag} value={tag}>{tag}</option>)}
+                  </select>
+                  <select value={c.palette || 0} onChange={e => updCol(idx, 'palette', +e.target.value)} className={inCls}>
+                    {PALETTES.map((p, i) => <option key={i} value={i}>{p.name}</option>)}
+                  </select>
+                  <select value={c.art || 'coat'} onChange={e => updCol(idx, 'art', e.target.value)} className={`col-span-2 ${inCls}`}>
+                    {['coat', 'gown', 'cufflinks', 'trouser', 'wrap', 'tote', 'turtleneck', 'skirt'].map(a => <option key={a}>{a}</option>)}
+                  </select>
+                  <ImageUpload value={c.image || ''} onChange={v => updCol(idx, 'image', v)} label={t.up_col} t={t} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="pt-4 border-t border-ink/10 dark:border-offwhite/10">
           <label className={lbl}>{t.theme_webhook}</label>
           <input placeholder={t.theme_webhook_ph} value={hook} onChange={e => setHook(e.target.value)} className={inCls} />
