@@ -1,0 +1,15 @@
+{
+  "name": "Ashoo store",
+  "short_name": "Ashoo",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#14120F",
+  "theme_color": "#14120F",
+  "icons": [
+    {
+      "src": "/icon.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}
